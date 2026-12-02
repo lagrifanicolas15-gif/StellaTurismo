@@ -1,0 +1,13 @@
+{
+  "name": "stella-panel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "publicar": "wrangler deploy",
+    "probar": "node test/prueba.mjs",
+    "usuarios": "node usuarios.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.20.0"
+  }
+}

@@ -1,3 +1,23 @@
+# Datos en vivo: viajes publicados, usuarios, copias y registro. Nunca al repositorio.
+data/
+respaldos/
+.venv/
+__pycache__/
+*.pyc
+# ConfiguraciÃ³n del tÃºnel de Cloudflare (tiene credenciales)
+cloudflared/
+*.json.tmp
+# Worker de Cloudflare
+worker/node_modules/
+worker/.wrangler/
+.dev.vars
+# Copias viejas de logos (y del state.json)
+assets/_anteriores/
+.claude/settings.local.json
+# La pÃ¡gina armada: la genera GitHub Actions, no se sube
+dist/
+
+# ---- Plantilla de Python que creó GitHub ----
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

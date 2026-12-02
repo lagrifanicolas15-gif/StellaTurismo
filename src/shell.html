@@ -1,0 +1,315 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="franjas" viewBox="0 0 1440 240">
+    <path fill="#55A9DB" d="M0 62 C300 8 600 18 860 62 C1100 100 1300 88 1440 30 C1320 104 1100 134 860 104 C600 68 300 58 0 62 Z"/>
+    <path fill="#1F6FB5" d="M0 104 C260 36 560 52 820 106 C1060 158 1260 142 1440 66 C1300 172 1080 214 820 172 C540 126 260 132 0 104 Z"/>
+    <path fill="#6DB52F" d="M0 168 C240 130 520 140 760 176 C980 208 1210 206 1440 126 C1260 236 1010 240 780 222 C520 196 250 206 0 168 Z"/>
+  </symbol>
+</svg>
+
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#inicio" aria-label="Stella Turismo, viaja con vos. Ir al inicio">
+      <img class="logo-claro" id="img-logo-claro" src="" alt="Stella Turismo, viaja con vos" width="800" height="317">
+      <img class="logo-oscuro" id="img-logo-oscuro" src="" alt="Stella Turismo, viaja con vos" width="800" height="317">
+    </a>
+    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="main-nav">
+      <svg class="ico ico-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="ico ico-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      <span>Menú</span>
+    </button>
+    <nav class="nav" id="main-nav" aria-label="Menú principal"></nav>
+    <div class="size" role="group" aria-label="Modo de color de la página">
+      <button type="button" id="theme-light" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        Claro
+      </button>
+      <button type="button" id="theme-dark" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        Oscuro
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="inicio">
+  <span id="contenido" tabindex="-1" class="skip-target"></span>
+  <section class="hero home-only">
+    <div class="wrap hero-in">
+      <div class="reveal">
+        <h1 data-bind="heroTitle"></h1>
+        <p class="lead" data-bind="heroLead"></p>
+        <div class="actions">
+          <a class="btn btn-wa btn-pulse" href="https://wa.me/5491154895675" data-wa><svg class="ico ico-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 9.5c.3 2 2.5 4.2 5 5l1.2-1.3-1.8-1-.8.7c-.7-.3-1.4-1-1.7-1.7l.7-.8-1-1.8z"/></svg>Reservar por WhatsApp</a>
+        </div>
+      </div>
+      <div class="hero-logo reveal reveal-zoom">
+        <img id="img-logo-hero" fetchpriority="high" src="" alt="Logo de Stella Turismo, viaja con vos" width="760" height="760">
+      </div>
+    </div>
+    <div class="ribbon ribbon--bottom ribbon--hero" aria-hidden="true"><svg viewBox="0 0 1440 240" preserveAspectRatio="none"><use href="#franjas" width="1440" height="240"/></svg></div>
+  </section>
+
+  <div class="wrap points panel stagger reveal home-only" aria-label="Lo que ofrecemos">
+    <div class="point">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13" rx="2.5"/><path d="M4 11h16M7 16.5V19M17 16.5V19"/></svg>
+      <span><strong>Bus</strong><span>Micros semicama y cama, con coordinador a bordo.</span></span>
+    </div>
+    <div class="point">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6.5 2.5L12 20l2.2-5.3L21 4z"/><path d="M9.5 13.5L21 4"/></svg>
+      <span><strong>Aéreos</strong><span>Vuelo, traslados y hotel en un solo paquete.</span></span>
+    </div>
+    <div class="point">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+      <span><strong>En el día</strong><span>Salís a la mañana y volvés a dormir a tu casa.</span></span>
+    </div>
+    <div class="point">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+      <span><strong>Pagos</strong><span>Efectivo, transferencia o tarjeta en cuotas.</span></span>
+    </div>
+  </div>
+
+  <section class="block alt" id="viajes">
+    <div class="ribbon ribbon--faint ribbon--flip" style="top: 30%" aria-hidden="true"><svg viewBox="0 0 1440 240" preserveAspectRatio="none"><use href="#franjas" width="1440" height="240"/></svg></div>
+    <div class="wrap">
+      <div class="panel sec reveal reveal-pop">
+      <div class="page-top cat-only">
+        <nav class="crumbs" aria-label="Estás en">
+          <a href="#/" data-route="">Inicio</a><span aria-hidden="true">›</span><span id="crumb-cur" aria-current="page"></span>
+        </nav>
+        <a class="btn btn-ghost back-btn" href="#/" data-route=""><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Volver al inicio</a>
+      </div>
+      <div class="reveal home-only">
+        <p class="kicker">Nuestros paquetes</p>
+        <h2>Elegí cómo querés viajar</h2>
+        <p class="intro">Tocá <strong>En bus</strong>, <strong>Aéreos</strong> o <strong>En el día</strong> para ver las salidas. Después tocá la foto de cualquier viaje para ver el folleto completo, o consultanos directo por WhatsApp.</p>
+      </div>
+
+      <div class="cats-wrap home-only" id="cats-wrap">
+        <div class="cats stagger" id="cats" aria-label="Tipo de viaje"></div>
+      </div>
+
+      <h3 class="feat-title home-only">Destacados de cada categoría</h3>
+      <div class="cat-stage" id="cat-stage">
+        <div class="cat-head" id="cat-head">
+          <span class="cat-head-ico" id="cat-head-ico" aria-hidden="true"></span>
+          <div class="cat-head-txt"><h1 id="cat-title"></h1><p id="cat-sub"></p></div>
+          <span class="cat-head-count" id="cat-count"></span>
+        </div>
+        <div class="cat-body" id="cat-body">
+          <div class="trips stagger" id="trips-grid"></div>
+          <div class="cat-empty" id="cat-empty" hidden>
+            <span class="cat-empty-ico" aria-hidden="true"></span>
+            <h3>Estamos preparando estas salidas</h3>
+            <p>Todavía no publicamos viajes en esta categoría. Escribinos por WhatsApp y te avisamos apenas haya fechas.</p>
+            <a class="btn btn-wa" href="https://wa.me/5491154895675" data-wa><svg class="ico ico-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 9.5c.3 2 2.5 4.2 5 5l1.2-1.3-1.8-1-.8.7c-.7-.3-1.4-1-1.7-1.7l.7-.8-1-1.8z"/></svg> Consultar por WhatsApp</a>
+          </div>
+        </div>
+      </div>
+      <div class="others cat-only">
+        <h3>¿Buscás otro tipo de viaje?</h3>
+        <div class="quick-grid" id="other-cats"></div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block has-top" id="reservar">
+    <div class="ribbon ribbon--top" aria-hidden="true"><svg viewBox="0 0 1440 240" preserveAspectRatio="none"><use href="#franjas" width="1440" height="240"/></svg></div>
+    <div class="wrap">
+      <div class="panel sec reveal reveal-pop">
+      <div class="reveal">
+        <p class="kicker">Cómo reservar</p>
+        <h2>Reservar es simple</h2>
+        <p class="intro">Reservás con un solo botón, directo por WhatsApp. Sin formularios ni trámites.</p>
+      </div>
+      <div class="steps-panel">
+      <ol class="steps stagger">
+        <li class="reveal">
+          <h3>Tocá el botón verde</h3>
+          <p>Se abre un chat de WhatsApp con nuestro equipo. El mensaje ya viene escrito, solo tenés que enviarlo.</p>
+        </li>
+        <li class="reveal">
+          <h3>Te respondemos y armamos tu viaje</h3>
+          <p>Te explicamos el recorrido, qué incluye y cuánto cuesta. Sin letra chica.</p>
+        </li>
+        <li class="reveal">
+          <h3>Confirmás y viajás acompañado</h3>
+          <p>Cuando estés de acuerdo, reservamos todo. Durante el viaje, un coordinador está con vos.</p>
+        </li>
+      </ol>
+      <div class="reserve-cta reveal">
+        <a class="btn btn-wa btn-big btn-pulse" href="https://wa.me/5491154895675" data-wa><svg class="ico ico-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 9.5c.3 2 2.5 4.2 5 5l1.2-1.3-1.8-1-.8.7c-.7-.3-1.4-1-1.7-1.7l.7-.8-1-1.8z"/></svg>Reservar por WhatsApp</a>
+        <p class="meta" data-bind="hoursSentence"></p>
+      </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt home-only" id="nosotros">
+    <div class="ribbon ribbon--faint" style="top: 20%" aria-hidden="true"><svg viewBox="0 0 1440 240" preserveAspectRatio="none"><use href="#franjas" width="1440" height="240"/></svg></div>
+    <div class="wrap">
+      <div class="panel sec reveal reveal-pop">
+        <div class="reveal">
+          <p class="kicker">Conocé nuestra historia</p>
+          <h2>Nosotros</h2>
+          <p class="intro">El equipo humano, la trayectoria y la pasión familiar detrás de cada salida de Stella Turismo.</p>
+        </div>
+
+        <div class="about-grid">
+          
+          <div class="about-media reveal reveal-left">
+            <div class="about-photo-wrap" id="team-wrap" hidden>
+              <img id="img-equipo" src="" alt="Equipo de Stella Turismo compartiendo un viaje con pasajeros" width="1200" height="900">
+              <div class="about-photo-tag">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Equipo y coordinadores de Stella Turismo</span>
+              </div>
+            </div>
+
+
+            <div class="about-metrics stagger reveal" role="region" aria-label="Trayectoria de la agencia">
+              <div class="metric-box">
+                <span class="metric-num">+10</span>
+                <span class="metric-lbl">Años de experiencia</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-num">100%</span>
+                <span class="metric-lbl">Coordinación en viaje</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-num">Cercanía</span>
+                <span class="metric-lbl">Trato de persona a persona</span>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="about-story reveal reveal-right">
+            <p class="story-lead">
+              “Viajar con Stella no es solo llegar a un destino: es compartir un camino tranquilo con personas que te cuidan desde el primer minuto.”
+            </p>
+
+            <h3>Nuestra historia y vocación</h3>
+            <p>
+              Stella Turismo nació de una profunda vocación familiar por recorrer los paisajes más hermosos de Argentina y de un compromiso simple pero indispensable: hacer que viajar sea un disfrute sin estrés, seguro y accesible. Lo que comenzó organizando salidas entre amigos, vecinos y familias de Buenos Aires, creció gracias a la recomendación sincera de quienes vivieron la experiencia y volvieron a elegirnos.
+            </p>
+
+            <h3>Un legado pensado para tu tranquilidad (+35)</h3>
+            <p>
+              Entendemos perfectamente lo que buscás en esta etapa de la vida: no queremos que corras detrás de un cronómetro ni que sufras el cansancio de excursiones interminables. Diseñamos cada itinerario con ritmo sereno, pausas bien pensadas, transporte confortable y la calidez de saber que hay alguien atento a cada detalle.
+            </p>
+
+            <p>
+              Para nosotros no sos un número de voucher. Te llamamos por tu nombre, te recibimos con una sonrisa al subir al micro y estamos a tu lado durante todo el viaje para que vos solo te ocupes de disfrutar, sacar fotos y hacer nuevos amigos.
+            </p>
+
+            <div class="about-cta">
+              <a class="btn btn-wa" href="https://wa.me/5491154895675" data-wa><svg class="ico ico-wa" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/><path d="M9 9.5c.3 2 2.5 4.2 5 5l1.2-1.3-1.8-1-.8.7c-.7-.3-1.4-1-1.7-1.7l.7-.8-1-1.8z"/></svg>Escribinos y charlemos por WhatsApp</a>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="reviews-section reveal" id="reviews-section" hidden>
+          <div class="reviews-header">
+            <div class="reviews-header-text">
+              <p class="kicker">Opiniones de pasajeros</p>
+              <h3>Lo que dicen quienes viajan con Stella</h3>
+            </div>
+            <div class="reviews-badge-overall" id="reviews-badge"></div>
+          </div>
+
+          <div class="reviews-carousel" id="reviews-carousel" role="region" aria-label="Carrusel de reseñas de pasajeros" aria-roledescription="carrusel">
+              <div class="reviews-track" id="reviews-track"></div>
+          </div>
+
+          <div class="carousel-nav" aria-label="Controles del carrusel de opiniones">
+            <button class="carousel-btn" id="reviews-prev" type="button" aria-label="Reseña anterior">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="carousel-dots" id="reviews-dots" role="tablist" aria-label="Seleccionar reseña"></div>
+            <button class="carousel-btn" id="reviews-next" type="button" aria-label="Siguiente reseña">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <button class="carousel-btn carousel-pause" id="reviews-pause" type="button" aria-pressed="false" aria-label="Pausar el pase automático de reseñas">
+              <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+              <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="preguntas">
+    <div class="wrap">
+      <div class="panel sec reveal reveal-pop">
+        <div class="reveal">
+          <p class="kicker">Preguntas frecuentes</p>
+          <h2>Lo que más nos consultan</h2>
+          <p class="intro">Tocá cada pregunta para ver la respuesta. Si te queda alguna duda, escribinos por WhatsApp.</p>
+        </div>
+        <div class="faq stagger">
+          <details class="faq-item reveal">
+            <summary>¿Cómo reservo un paquete?</summary>
+            <p>Tocás el botón verde de WhatsApp del viaje que te guste. Te contamos todos los detalles y, cuando estés de acuerdo, reservás con una seña.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>¿Cómo puedo pagar?</summary>
+            <p>En efectivo, por transferencia o con tarjeta. Consultanos por las cuotas disponibles para cada viaje.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>¿Desde dónde salen los micros?</summary>
+            <p>Cada viaje tiene sus puntos de salida, por ejemplo Morón, Liniers, Ramos Mejía u Obelisco. Los vas a ver en la tarjeta de cada paquete.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>¿Qué incluye un paquete aéreo?</summary>
+            <p>En general incluye el vuelo, los traslados entre el aeropuerto y el hotel, el alojamiento y un coordinador. Lo que incluye cada viaje está detallado en su tarjeta.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>¿Qué es una excursión en el día?</summary>
+            <p>Es un paseo de ida y vuelta: salís a la mañana, disfrutás el destino a ritmo tranquilo y volvés a dormir a tu casa.</p>
+          </details>
+          <details class="faq-item reveal">
+            <summary>¿Puedo viajar solo o sola?</summary>
+            <p>¡Claro! Muchas personas viajan solas con nosotros. El coordinador te acompaña todo el viaje y siempre hay buena compañía.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="ribbon ribbon--top" aria-hidden="true"><svg viewBox="0 0 1440 240" preserveAspectRatio="none"><use href="#franjas" width="1440" height="240"/></svg></div>
+  <div class="wrap foot-in reveal">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <img id="img-logo-foot" src="" alt="Stella Turismo" width="760" height="760">
+        <div>
+          <strong translate="no">Stella Turismo</strong>
+          <p>Viaja con vos · Buenos Aires, Argentina</p>
+        </div>
+      </div>
+      <div class="foot-social-box" id="foot-social"><span class="foot-social-label">Nuestras redes:</span><div class="social-links" id="social-foot"></div></div>
+      <div class="foot-badges" id="foot-badges"></div>
+    </div>
+      <div class="foot-legal" id="foot-legal"></div>
+  </div>
+</footer>
+
+<div class="trip-dlg" id="trip-dlg" role="dialog" aria-modal="true" aria-labelledby="td-title" hidden>
+  <div class="td-backdrop" data-td-close></div>
+  <div class="td-panel">
+    <button class="td-close" type="button" data-td-close aria-label="Cerrar el detalle del viaje"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Cerrar</span></button>
+    <div id="td-body"></div>
+  </div>
+</div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Folleto del viaje" hidden>
+  <img id="lightbox-img" src="" alt="" width="1200" height="1650">
+  <button class="btn" type="button" id="lightbox-close">Cerrar</button>
+</div>
+<button type="button" class="to-top" id="to-top" aria-label="Volver arriba" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>

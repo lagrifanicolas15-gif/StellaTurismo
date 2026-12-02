@@ -1,0 +1,30 @@
+# Worker del panel de Stella Turismo. Atiende solo /admin y /api/* de stellaturismo.com;
+# el resto de la página lo sirve GitHub Pages.
+name = "stella-panel"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = false
+
+routes = [
+  { pattern = "stellaturismo.com/admin*", zone_name = "stellaturismo.com" },
+  { pattern = "stellaturismo.com/api/*", zone_name = "stellaturismo.com" },
+]
+
+[vars]
+# CAMBIAR por tu usuario de GitHub y el nombre del repositorio
+GITHUB_REPO = "lagrifanicolas15-gif/StellaTurismo"
+GITHUB_BRANCH = "main"
+STATE_PATH = "src/state.json"
+
+# Usuarios y bloqueos por intentos. Crear con: npx wrangler kv namespace create STELLA
+# y pegar acá el id que devuelve.
+[[kv_namespaces]]
+binding = "STELLA"
+id = "PEGAR-ACA-EL-ID-DEL-KV"
+
+# Secretos (NO van en este archivo; se cargan con wrangler):
+#   npx wrangler secret put GITHUB_TOKEN     -> token de GitHub con permiso solo a este repositorio
+#   npx wrangler secret put SESSION_SECRET   -> cualquier texto largo al azar
+
+[observability]
+enabled = true

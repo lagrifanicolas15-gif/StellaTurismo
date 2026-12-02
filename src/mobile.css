@@ -1,0 +1,88 @@
+/* =====================================================================
+   Celulares: tamaños y márgenes pensados para pantallas angostas
+   ===================================================================== */
+/* En cualquier ancho: nada se sale de su caja */
+.about-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 56rem) { .about-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+.about-media, .about-story, .about-grid > *, .trip, .trip-body, .review-card, .card, .steps li, .metric-box, .points > *, .foot-top > *, .foot-legal > * { min-width: 0; }
+.about-story p, .about-story h3, .story-lead, .review-text, .trip h3, .meta, .departures, .trip li, .note, .intro, .lead, .card h3, .value { overflow-wrap: break-word; word-wrap: break-word; }
+.about-photo-tag span { min-width: 0; }
+.reviews-carousel, .reviews-header, .reviews-header-text { max-width: 100%; min-width: 0; }
+.review-top { flex-wrap: wrap; }
+img, svg { max-width: 100%; }
+.about-photo-wrap img { max-width: 100%; }
+
+@media (max-width: 40rem) {
+  .wrap { width: 94%; width: calc(100% - 1.2rem); }
+  .top-in { gap: .5rem 1rem; }
+  .top-in { flex-wrap: wrap; align-items: center; padding-top: .35rem; padding-bottom: .3rem; }
+  .brand img { height: 2.9rem; }
+  .size { margin-left: auto; width: auto; gap: .35rem; }
+  .size button { min-height: 2.4rem; padding: 0 .6rem; font-size: .85rem; gap: .3rem; border-width: 2px; }
+  .size svg { width: 1.05rem; height: 1.05rem; }
+
+  .hero-in { padding-top: 1.8rem; padding-bottom: 4rem; gap: 1.4rem; }
+  .hero h1 { font-size: 2.1rem; }
+  .hero .lead, .intro { font-size: 1.08rem; }
+  .hero .actions { gap: .7rem; }
+  .hero .actions .btn, .reserve-cta .btn, .about-cta .btn { width: 100%; }
+  .btn-big { font-size: 1.12rem; padding-left: 1rem; padding-right: 1rem; min-height: 3.6rem; }
+  .points { padding: 1rem; gap: .7rem; }
+
+  .block { padding-top: 2.2rem; padding-bottom: 2.2rem; margin-top: 1.6rem; }
+  .block h2 { font-size: 1.75rem; }
+  .panel { padding: .5rem; border-radius: 1.1rem; }
+  .panel.sec { padding: 1.1rem .75rem; }
+  .trips { gap: 1.1rem; }
+
+  .trip-body { padding: 1rem; gap: .75rem; }
+  .trip h3 { font-size: 1.35rem; }
+  .pricebox { padding: .85rem; }
+  .pnum { font-size: 1.8rem; white-space: nowrap; }
+  .plist { font-size: .88rem; }
+  .trip-actions .btn { font-size: 1.02rem; padding: .6rem .8rem; }
+  .badge-status, .badge-zoom { font-size: .85rem; padding: .3rem .65rem; }
+  .badge-date { font-size: .88rem; }
+
+  .steps { gap: .9rem; }
+  .steps li { padding: 1.1rem; }
+  .steps h3 { font-size: 1.2rem; }
+
+  .about-grid { gap: 1.6rem; margin-top: 1.4rem; }
+  .about-metrics { gap: .5rem; }
+  .metric-box { padding: .7rem .3rem; }
+  .metric-num { font-size: 1.2rem; }
+  .metric-lbl { font-size: .85rem; }
+  .about-photo-tag { font-size: .88rem; padding: .5rem .75rem; left: .6rem; right: .6rem; bottom: .6rem; }
+  .about-story .story-lead { font-size: 1.12rem; }
+  .about-story p { font-size: 1.02rem; }
+  .about-story h3 { font-size: 1.2rem; }
+
+  .reviews-section { margin-top: 2.2rem; padding-top: 1.6rem; }
+  .reviews-header { gap: .8rem; margin-bottom: 1.2rem; }
+  .review-slide { padding: .25rem 0; }
+  .review-card { padding: 1.1rem; }
+  .review-text { font-size: 1rem; }
+  .carousel-nav { gap: 1rem; }
+  .carousel-btn { width: 3rem; height: 3rem; }
+
+  .card { padding: 1.1rem; }
+  .value { font-size: 1.35rem; }
+
+  .foot-in { padding: 1rem; }
+  .foot-top { flex-direction: column; align-items: flex-start; }
+  .foot-brand img { width: 3.8rem; height: 3.8rem; }
+  .foot-social-box { gap: .6rem; }
+  .lightbox img { max-height: calc(100% - 6rem); }
+}
+@media (max-width: 22.5rem) {
+  
+  .hero h1 { font-size: 1.9rem; }
+  .block h2 { font-size: 1.6rem; }
+  .pnum { font-size: 1.6rem; }
+  .about-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 24rem) {
+  .size button { font-size: 0; padding: 0 .7rem; gap: 0; }
+}
