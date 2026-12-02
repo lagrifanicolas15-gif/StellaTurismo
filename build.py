@@ -58,10 +58,39 @@ def git_blob_sha(path):
     return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
 
 
-def pages_csp(script_hash):
-    return ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src ' + script_hash +
+GA4_RX = re.compile(r'G-[A-Z0-9]{4,16}')
+CLARITY_RX = re.compile(r'[a-z0-9]{6,16}')
+
+
+def analytics_ids(state):
+    """Códigos de Google Analytics 4 y Microsoft Clarity (site.analytics), solo si tienen formato válido."""
+    a = (state.get('site') or {}).get('analytics') or {}
+    ga4 = a.get('ga4') if isinstance(a.get('ga4'), str) and GA4_RX.fullmatch(a.get('ga4')) else ''
+    cl = a.get('clarity') if isinstance(a.get('clarity'), str) and CLARITY_RX.fullmatch(a.get('clarity')) else ''
+    return ga4, cl
+
+
+def csp_policy(script_hash, state, frame_ancestors=True):
+    """Política de seguridad de la página. Abre paso a GA4 / Clarity solo si sus códigos están cargados."""
+    ga4, cl = analytics_ids(state)
+    script, connect, img = [script_hash], ["'self'"], ["'self'", 'data:', 'blob:']
+    if ga4:
+        script.append('https://www.googletagmanager.com')
+        connect += ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com']
+        img += ['https://*.google-analytics.com', 'https://*.googletagmanager.com']
+    if cl:
+        script.append('https://*.clarity.ms')
+        connect += ['https://*.clarity.ms', 'https://c.bing.com']
+        img += ['https://*.clarity.ms', 'https://c.bing.com']
+    return ("default-src 'none'; script-src " + ' '.join(script) +
             "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
-            "img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'self'; manifest-src 'self'\">")
+            "img-src " + ' '.join(img) + "; connect-src " + ' '.join(connect) +
+            "; base-uri 'none'; form-action 'self'; manifest-src 'self'" + ("; frame-ancestors 'none'" if frame_ancestors else ''))
+
+
+def pages_csp(script_hash, state):
+    # frame-ancestors no se puede poner en <meta>
+    return '<meta http-equiv="Content-Security-Policy" content="' + csp_policy(script_hash, state, False) + '">'
 
 
 def build_dist(pages=False):
@@ -72,7 +101,7 @@ def build_dist(pages=False):
         state['rev'] = git_blob_sha(path)
     doc, script_hash = render_doc(state)
     if pages:
-        doc = doc.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + pages_csp(script_hash), 1)
+        doc = doc.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + pages_csp(script_hash, state), 1)
     dist = os.path.join(D, 'dist')
     os.makedirs(dist, exist_ok=True)
     with open(os.path.join(dist, 'index.html'), 'w', encoding='utf-8') as fh:

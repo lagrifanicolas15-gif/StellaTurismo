@@ -944,4 +944,23 @@ if (SRV) {
     if (u && typeof u.canEdit === 'function' && u.canEdit()) enableAdmin();
   }, function () {});
 } catch (e) {}
+/* Estadísticas: Google Analytics 4 y Microsoft Clarity (códigos en site.analytics).
+   No se cargan en el entorno de Claude, en vista previa, ni para quien entró al panel (así no se cuentan ni graban las ediciones). */
+(function () {
+  var a = (LIVE.site && LIVE.site.analytics) || {};
+  if (window.claude || IN_FRAME || !/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  if (/(^|;\s*)stella_admin=1/.test(document.cookie)) return;
+  function add(src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }
+  if (/^G-[A-Z0-9]{4,16}$/.test(a.ga4 || '')) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', a.ga4);
+    add('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(a.ga4));
+  }
+  if (/^[a-z0-9]{6,16}$/.test(a.clarity || '')) {
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+    add('https://www.clarity.ms/tag/' + encodeURIComponent(a.clarity));
+  }
+})();
 })();

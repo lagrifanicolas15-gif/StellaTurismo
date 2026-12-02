@@ -182,6 +182,11 @@ def validate_state(s):
     for k, v in (s['site'].get('social') or {}).items():
         if v not in ('', None) and not (isinstance(v, str) and URL.fullmatch(v.strip())):
             raise Invalid('El enlace de redes sociales “' + k + '” tiene que empezar con https://')
+    an = s['site'].get('analytics') or {}
+    if not isinstance(an, dict):
+        raise Invalid('Datos de estadísticas no válidos.')
+    _re(re.compile(r'G-[A-Z0-9]{4,16}'), an.get('ga4'), 'el código de Google Analytics')
+    _re(re.compile(r'[a-z0-9]{6,16}'), an.get('clarity'), 'el código de Microsoft Clarity')
     seen = set()
     for c in s.get('categories', []):
         if not isinstance(c, dict):

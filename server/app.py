@@ -107,7 +107,7 @@ def page():
     if _page['key'] != key:
         st = read_json(STATE)
         doc, js_hash = build.render_doc(st)
-        _page.update(key=key, doc=doc.encode('utf-8'), hash=js_hash, slugs=build.page_slugs(st),
+        _page.update(key=key, doc=doc.encode('utf-8'), hash=js_hash, slugs=build.page_slugs(st), csp=build.csp_policy(js_hash, st),
                      etag=hashlib.sha256(doc.encode('utf-8')).hexdigest()[:32])
     return _page
 
@@ -165,7 +165,7 @@ def public(p=''):
         resp = Response(pg['doc'], mimetype='text/html')
     resp.headers['ETag'] = '"' + pg['etag'] + '"'
     resp.headers['Cache-Control'] = 'no-cache'
-    resp.headers['Content-Security-Policy'] = csp(pg['hash'])
+    resp.headers['Content-Security-Policy'] = pg['csp']
     return resp
 
 

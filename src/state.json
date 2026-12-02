@@ -20,7 +20,11 @@
   "legalBadges": [
    "Guías y coordinadores profesionales"
   ],
-  "legalLines": []
+  "legalLines": [],
+  "analytics": {
+   "ga4": "",
+   "clarity": ""
+  }
  },
  "trips": [
   {

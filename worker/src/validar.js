@@ -51,6 +51,10 @@ export function validateState(s) {
   for (const [k, v] of Object.entries(s.site.social || {})) {
     if (!empty(v) && !(typeof v === 'string' && URL_RX.test(v.trim()))) throw new Invalid('El enlace de redes sociales “' + k + '” tiene que empezar con https://');
   }
+  const an = s.site.analytics || {};
+  if (!obj(an)) throw new Invalid('Datos de estadísticas no válidos.');
+  rx(/^G-[A-Z0-9]{4,16}$/, an.ga4, 'el código de Google Analytics');
+  rx(/^[a-z0-9]{6,16}$/, an.clarity, 'el código de Microsoft Clarity');
   for (const c of s.categories || []) {
     if (!obj(c)) throw new Invalid('Categoría no válida.');
     rx(ID, c.id, 'una categoría', false);
