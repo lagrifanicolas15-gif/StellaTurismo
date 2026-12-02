@@ -783,18 +783,26 @@ function panelBody() {
 
 function paintPanel() {
   if (!panel) return;
-  var body = panel.querySelector('.adm-body'), keep = panel.scrollTop;
+  var body = panel.querySelector('.adm-body'), keep = panel.scrollTop, oldTabs = panel.querySelector('.adm-tabs'), keepX = oldTabs ? oldTabs.scrollLeft : 0;
   var tabs = [['viajes', 'Viajes'], ['categorias', 'Categorías'], ['resenas', 'Reseñas'], ['imagenes', 'Logo e imágenes'], ['datos', 'Datos del sitio']];
   var kb = Math.round(buildDoc(draft).length / 1024);
-  panel.innerHTML = '<div class="adm-head"><div class="adm-head-in"><h2>Administrar Stella Turismo</h2><div class="adm-actions">' +
+  panel.innerHTML = '<div class="adm-head"><div class="adm-head-in"><h2>Administrar<span class="adm-h-long"> Stella Turismo</span></h2><div class="adm-actions">' +
     '<button type="button" class="btn btn-ghost" data-act="preview">Ver cómo queda</button>' +
-    '<button type="button" class="btn btn-brand' + (saving ? ' is-loading' : '') + '" data-act="publish"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Publicando…' : 'Guardar y publicar') + '</button>' +
-    '<button type="button" class="btn btn-ghost" data-act="close">Cerrar</button>' +
+    '<button type="button" class="btn btn-brand' + (saving ? ' is-loading' : '') + '" data-act="publish"' + (saving ? ' disabled' : '') + '>' + (saving ? 'Publicando…' : 'Guardar y publicar') + '</button></div>' +
+    '<div class="adm-exit"><button type="button" class="btn btn-ghost" data-act="close">Cerrar</button>' +
     (SRV ? '<button type="button" class="btn btn-ghost" data-act="logout">Salir</button>' : '') + '</div></div>' +
-    '<div class="adm-tabs" role="tablist">' + tabs.map(function (x) { return '<button type="button" role="tab" class="adm-tab" data-act="tab" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+    '<div class="adm-tabs" role="tablist" aria-label="Secciones del panel">' + tabs.map(function (x) { return '<button type="button" role="tab" class="adm-tab" data-act="tab" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="adm-body">' + (msgState ? '<div class="adm-msg ' + msgState.k + '" role="status">' + esc(msgState.t) + '</div>' : '') + panelBody() +
     '<p class="adm-size">Tamaño de la página: ' + (kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB') + (kb > 12000 ? ' — está llegando al límite, usá imágenes más chicas.' : '') + '</p></div>';
   panel.scrollTop = keep;
+  // Pestañas deslizables: mantiene dónde estaban y asegura que la elegida se vea entera
+  var tb = panel.querySelector('.adm-tabs'), cur = tb && tb.querySelector('[aria-selected="true"]');
+  if (tb) {
+    tb.scrollLeft = keepX;
+    if (cur && (cur.offsetLeft < tb.scrollLeft || cur.offsetLeft + cur.offsetWidth > tb.scrollLeft + tb.clientWidth)) tb.scrollLeft = cur.offsetLeft - (tb.clientWidth - cur.offsetWidth) / 2;
+    var atEnd = function () { tb.classList.toggle('at-end', tb.scrollLeft + tb.clientWidth >= tb.scrollWidth - 4); };
+    tb.addEventListener('scroll', atEnd, { passive: true }); atEnd();
+  }
 }
 function msg(t, k) { msgState = t ? { t: t, k: k || 'ok' } : null; }
 

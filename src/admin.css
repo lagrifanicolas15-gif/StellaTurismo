@@ -11,12 +11,35 @@
 .adm-bar .btn-ghost { background: transparent; color: #fff; border-color: #fff; }
 .adm-panel { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 80; background: var(--bg); color: var(--ink); overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .adm-head { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 2px solid var(--line); padding: .8rem 1rem; }
-.adm-head-in { width: 100%; max-width: 72rem; width: min(72rem, 100%); margin-left: auto; margin-right: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
-.adm-head h2 { font-size: 1.5rem; }
-.adm-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.adm-actions .btn { min-height: 2.9rem; padding: .4rem 1.1rem; font-size: 1rem; }
-.adm-tabs { width: 100%; max-width: 72rem; width: min(72rem, 100%); margin: .7rem auto 0; display: flex; flex-wrap: wrap; gap: .4rem; }
-.adm-tab { min-height: 2.8rem; padding: 0 1.1rem; border-radius: .7rem; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font: 700 1rem var(--font-body); cursor: pointer; }
+.adm-head-in { width: 100%; max-width: 72rem; width: min(72rem, 100%); margin-left: auto; margin-right: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title actions exit"; align-items: center; gap: .6rem 1rem; }
+.adm-head h2 { grid-area: title; font-size: 1.5rem; }
+.adm-actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: .5rem; }
+.adm-exit { grid-area: exit; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.adm-actions .btn, .adm-exit .btn { min-height: 2.9rem; padding: .4rem 1.1rem; font-size: 1rem; }
+.adm-exit .btn[data-armed] { white-space: normal; max-width: 14rem; line-height: 1.2; background: #B3261E; border-color: #B3261E; color: #fff; }
+/* Pestañas en una sola fila; si no entran, se deslizan de costado */
+.adm-tabs { width: 100%; max-width: 72rem; width: min(72rem, 100%); margin: .7rem auto 0; display: flex; flex-wrap: nowrap; gap: .4rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.adm-tabs::-webkit-scrollbar { display: none; }
+.adm-tab { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; min-height: 2.8rem; padding: 0 1.1rem; border-radius: .7rem; border: 2px solid var(--line); background: var(--bg); color: var(--ink); font: 700 1rem var(--font-body); cursor: pointer; }
+/* Celular: encabezado compacto */
+@media (max-width: 40rem) {
+  .adm-head { padding: .5rem .75rem .55rem; }
+  .adm-head-in { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title exit" "actions actions"; gap: .45rem .5rem; }
+  .adm-head h2 { font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .adm-h-long { display: none; }
+  .adm-exit { flex-wrap: nowrap; gap: .35rem; }
+  .adm-exit .btn { min-height: 2.4rem; padding: .2rem .75rem; font-size: .9rem; border-width: 2px; }
+  .adm-actions { display: grid; grid-template-columns: 1fr 1.25fr; gap: .4rem; }
+  .adm-actions .btn { min-height: 2.6rem; padding: .3rem .5rem; font-size: .95rem; white-space: nowrap; }
+  .adm-tabs { margin: .5rem -.75rem 0; width: auto; max-width: none; padding: 0 .75rem; scroll-padding: 0 .75rem; gap: .35rem;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); }
+  .adm-tab { min-height: 2.5rem; padding: 0 .9rem; font-size: .95rem; }
+  .adm-tabs.at-end { -webkit-mask-image: none; mask-image: none; }
+  /* Si aparece el aviso de "cambios sin publicar", ocupa toda la fila de arriba */
+  .adm-head-in:has(.adm-exit [data-armed]) h2 { display: none; }
+  .adm-exit:has([data-armed]) { grid-column: 1 / -1; }
+  .adm-exit .btn[data-armed] { max-width: none; flex: 1 1 auto; }
+}
 .adm-tab[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .adm-body { width: 92%; max-width: 72rem; width: min(72rem, 100% - 2rem); margin: 1.2rem auto 6rem; display: grid; gap: 1rem; }
 .adm-msg { padding: .8rem 1rem; border-radius: .8rem; border: 2px solid var(--brand); background: var(--soft); font-weight: 700; }
