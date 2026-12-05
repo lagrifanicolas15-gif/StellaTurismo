@@ -30,6 +30,7 @@ Agencia de turismo argentina ("Stella Turismo viaja con vos"). Sitio de una sola
 - `worker/src/validar.js` replica `server/seguridad.py`: si cambiás una, cambiá la otra. Lo mismo `worker/src/login.js` con `server/login.html`.
 - Pruebas del Worker: `cd worker && node test/prueba.mjs`.
 - Página atrasada: `build.py --pages` escribe `dist/version.json` (`rev` publicado). El panel lo compara con `GET /api/estado` (sha guardado en GitHub, fecha y última corrida de Actions) y, si GitHub Pages no se actualizó, muestra un aviso con el botón "Actualizar la página" → `POST /api/actualizar` (workflow_dispatch; si el token no tiene permiso de Actions, commitea `.github/actualizar-pagina.txt`, que también dispara el workflow).
+- Autorreparación (`pages.yml`): reintenta `deploy-pages` 2 veces si falla, y cada 15 min (cron) compara `version.json.commit` de stellaturismo.com con el último commit de main; si no coinciden, vuelve a publicar. Probar a mano: Actions → Publicar página → Run workflow con "Solo revisar".
 
 ## Viajes
 - `hideInfo: true` en un viaje: la tarjeta muestra el folleto limpio (sin nombre, precio ni datos encima; quedan para lectores de pantalla). El detalle del viaje no cambia.

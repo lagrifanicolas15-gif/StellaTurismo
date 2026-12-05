@@ -131,7 +131,8 @@ def build_dist(pages=False):
         print('dist/404.html (GitHub Pages)')
         # Versión que está publicada: el panel la compara con la de GitHub para avisar si la página quedó atrasada
         with open(os.path.join(dist, 'version.json'), 'w', encoding='utf-8') as fh:
-            json.dump({'rev': state['rev']}, fh)
+            # commit: lo usa la revisión automática de GitHub Actions para saber si la página quedó atrasada
+            json.dump({'rev': state['rev'], 'commit': os.environ.get('GITHUB_SHA', '')}, fh)
         print('dist/version.json')
 
 
