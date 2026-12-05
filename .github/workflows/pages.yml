@@ -1,5 +1,11 @@
 # Arma la página y la publica en GitHub Pages cada vez que cambia algo en main
 # (incluye los cambios que publican tus clientes desde el panel).
+#
+# Se repara sola cuando GitHub falla (pasa de vez en cuando, del lado de GitHub):
+#  1. Si la publicación falla, la reintenta 2 veces más (al minuto y a los 3 minutos).
+#  2. Cada 15 minutos revisa si la página que se ve en internet es la última versión
+#     (compara /version.json con el último cambio de main). Si quedó atrasada, la vuelve a publicar.
+#     Cuando está al día, la revisión termina en segundos y no publica nada.
 name: Publicar página
 
 on:
@@ -7,6 +13,13 @@ on:
     branches: [main]
     paths: ['src/**', 'build.py', '.github/workflows/pages.yml', '.github/actualizar-pagina.txt']  # el último lo toca el botón "Actualizar la página" del panel
   workflow_dispatch:
+    inputs:
+      solo_revisar:
+        description: 'Solo revisar si la página está atrasada (y publicar únicamente si hace falta)'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: read
@@ -15,23 +28,59 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true   # si publican dos veces seguidas, gana la última
+  # si publican dos veces seguidas, gana la última; la revisión automática nunca corta una publicación en curso
+  cancel-in-progress: ${{ github.event_name != 'schedule' && !inputs.solo_revisar }}
+
+env:
+  SITIO: https://stellaturismo.com
 
 jobs:
   publicar:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
+      - name: ¿La página está atrasada?
+        id: revisar
+        if: github.event_name == 'schedule' || inputs.solo_revisar
+        run: |
+          publicada=$(curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$SITIO/version.json?t=$(date +%s)" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' || true)
+          echo "Publicada: ${publicada:-(no se pudo leer)} · Última: $GITHUB_SHA"
+          if [ "$publicada" = "$GITHUB_SHA" ]; then
+            echo "atrasada=false" >> "$GITHUB_OUTPUT"; echo "La página está al día."
+          else
+            echo "atrasada=true" >> "$GITHUB_OUTPUT"; echo "::warning::La página estaba atrasada: se vuelve a publicar."
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.revisar.outputs.atrasada != 'false'
       - uses: actions/setup-python@v5
+        if: steps.revisar.outputs.atrasada != 'false'
         with:
           python-version: '3.12'
       - run: python build.py --pages
+        if: steps.revisar.outputs.atrasada != 'false'
       - uses: actions/configure-pages@v5
+        if: steps.revisar.outputs.atrasada != 'false'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.revisar.outputs.atrasada != 'false'
         with:
           path: dist
+
+      # Publicar, con 2 reintentos si GitHub falla
       - id: deploy
+        if: steps.revisar.outputs.atrasada != 'false'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy.outcome == 'failure'
+        run: echo "GitHub falló al publicar; se reintenta en 1 minuto." && sleep 60
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deploy2.outcome == 'failure'
+        run: echo "Falló de nuevo; último intento en 2 minutos." && sleep 120
+      - id: deploy3
+        if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
