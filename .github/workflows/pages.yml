@@ -3,8 +3,9 @@
 #
 # Se repara sola cuando GitHub falla (pasa de vez en cuando, del lado de GitHub):
 #  1. Si la publicación falla, la reintenta 2 veces más (al minuto y a los 3 minutos).
-#  2. Cada 15 minutos revisa si la página que se ve en internet es la última versión
-#     (compara /version.json con el último cambio de main). Si quedó atrasada, la vuelve a publicar.
+#  2. Cada 15 minutos revisa si la última publicación que salió bien en GitHub Pages es la del último
+#     cambio de main (se le pregunta a GitHub: Cloudflare no deja entrar a los robots a stellaturismo.com).
+#     Si quedó atrasada, la vuelve a publicar.
 #     Cuando está al día, la revisión termina en segundos y no publica nada.
 name: Publicar página
 
@@ -25,14 +26,12 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  deployments: read   # para saber qué versión quedó publicada
 
 concurrency:
   group: pages
   # si publican dos veces seguidas, gana la última; la revisión automática nunca corta una publicación en curso
   cancel-in-progress: ${{ github.event_name != 'schedule' && !inputs.solo_revisar }}
-
-env:
-  SITIO: https://stellaturismo.com
 
 jobs:
   publicar:
@@ -44,9 +43,16 @@ jobs:
       - name: ¿La página está atrasada?
         id: revisar
         if: github.event_name == 'schedule' || inputs.solo_revisar
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          publicada=$(curl -fsS --max-time 20 -H 'Cache-Control: no-cache' "$SITIO/version.json?t=$(date +%s)" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' || true)
-          echo "Publicada: ${publicada:-(no se pudo leer)} · Última: $GITHUB_SHA"
+          # La publicación más nueva que terminó bien es la que se ve en la página
+          publicada=""
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=15" --jq '.[].id'); do
+            estado=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state // ""')
+            if [ "$estado" = "success" ]; then publicada=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id" --jq .sha); break; fi
+          done
+          echo "Publicada: ${publicada:-(ninguna)} · Última: $GITHUB_SHA"
           if [ "$publicada" = "$GITHUB_SHA" ]; then
             echo "atrasada=false" >> "$GITHUB_OUTPUT"; echo "La página está al día."
           else
