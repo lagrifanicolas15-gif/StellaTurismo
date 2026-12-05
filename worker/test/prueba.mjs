@@ -23,7 +23,8 @@ const env = { STELLA, GITHUB_TOKEN: 'x', SESSION_SECRET: 'secreto-de-prueba-123'
 const blobSha = (t) => createHash('sha1').update('blob ' + Buffer.byteLength(t) + '\0').update(t).digest('hex');
 const initial = readFileSync(new URL('../../src/state.json', import.meta.url), 'utf8');
 const repo = { head: 'c0', commits: { c0: { tree: 't0', file: blobSha(initial) } }, blobs: { [blobSha(initial)]: initial }, trees: {}, n: 0 };
-let lastCommitMsg = '';
+let lastCommitMsg = '', actionsOk = true, dispatched = 0, marker = null;
+const treeFile = (t) => (t in repo.trees ? repo.trees[t] : t === 't0' ? blobSha(initial) : undefined);
 globalThis.fetch = async (url, opt = {}) => {
   const u = new URL(url), p = u.pathname.replace('/repos/yo/stella', ''), m = opt.method || 'GET';
   const body = opt.body ? JSON.parse(opt.body) : null;
@@ -32,7 +33,10 @@ globalThis.fetch = async (url, opt = {}) => {
   if (m === 'GET' && p === '/git/ref/heads/main') return res({ object: { sha: repo.head } });
   if (m === 'GET' && p === '/contents/src/state.json') return res({ sha: repo.commits[u.searchParams.get('ref')].file });
   if (m === 'GET' && p.startsWith('/git/commits/')) return res({ tree: { sha: repo.commits[p.split('/').pop()].tree } });
-  if (m === 'POST' && p === '/git/trees') { const s = 't' + ++repo.n; repo.trees[s] = body.tree[0].sha; return res({ sha: s }, 201); }
+  if (m === 'POST' && p === '/git/trees') { const s = 't' + ++repo.n, e = body.tree[0]; if (e.path === 'src/state.json') repo.trees[s] = e.sha; else { repo.trees[s] = treeFile(body.base_tree); marker = e; } return res({ sha: s }, 201); }
+  if (m === 'GET' && p === '/commits') return res([{ commit: { committer: { date: '2026-12-04T00:16:50Z' } } }]);
+  if (m === 'GET' && p === '/actions/workflows/pages.yml/runs') return actionsOk ? res({ workflow_runs: [{ status: 'completed', conclusion: 'failure', updated_at: '2026-12-04T00:17:07Z' }] }) : res({ message: 'Resource not accessible' }, 403);
+  if (m === 'POST' && p === '/actions/workflows/pages.yml/dispatches') { if (!actionsOk) return res({ message: 'Resource not accessible' }, 403); dispatched++; return new Response(null, { status: 204 }); }
   if (m === 'POST' && p === '/git/commits') { const s = 'c' + ++repo.n; repo.commits[s] = { tree: body.tree, file: repo.trees[body.tree] }; lastCommitMsg = body.message; return res({ sha: s }, 201); }
   if (m === 'PATCH' && p === '/git/refs/heads/main') { repo.head = body.sha; return res({}); }
   return res({ message: 'no simulado ' + m + ' ' + p }, 500);
@@ -91,6 +95,30 @@ ok(r.status === 409 && r.j.code === 'conflict', 'publicar sobre una versión vie
 state.rev = repo.commits[repo.head].file; state.site.heroTitle = 'Segundo cambio';
 r = await call('/api/publicar', { method: 'POST', body: state, headers: { 'X-CSRF-Token': csrf } });
 ok(r.status === 200, 'segunda publicación con la versión nueva → ok');
+
+console.log('Estado de la página y botón "Actualizar la página"');
+const jarSaved = jar; jar = {};
+r = await call('/api/estado');
+ok(r.status === 401, 'estado sin sesión → 401');
+jar = jarSaved;
+r = await call('/api/estado');
+ok(r.status === 200 && r.j.rev === repo.commits[repo.head].file && r.j.fecha && r.j.deploy && r.j.deploy.resultado === 'failure', 'estado → versión guardada, fecha y resultado de la última publicación');
+r = await call('/api/actualizar', { method: 'POST' });
+ok(r.status === 403, 'actualizar sin token CSRF → rechazado');
+r = await call('/api/actualizar', { method: 'POST', headers: { 'X-CSRF-Token': csrf } });
+ok(r.status === 200 && dispatched === 1, 'actualizar → pide a GitHub Actions que arme la página');
+r = await call('/api/actualizar', { method: 'POST', headers: { 'X-CSRF-Token': csrf } });
+ok(r.status === 200 && dispatched === 1 && /ya se está actualizando/.test(r.j.mensaje), 'tocar dos veces seguidas no repite el pedido');
+kv.delete('redeploy'); actionsOk = false;
+const fileBefore = repo.commits[repo.head].file, headBefore = repo.head;
+r = await call('/api/actualizar', { method: 'POST', headers: { 'X-CSRF-Token': csrf } });
+ok(r.status === 200 && repo.head !== headBefore && marker && marker.path === '.github/actualizar-pagina.txt' && repo.commits[repo.head].file === fileBefore,
+  'token sin permiso de Actions → guarda el archivo que dispara la publicación, sin tocar los viajes');
+r = await call('/api/estado');
+ok(r.status === 200 && r.j.deploy === null && r.j.rev === fileBefore, 'token sin permiso de Actions → el estado igual responde');
+state.rev = fileBefore; state.site.heroTitle = 'Cambio después de actualizar';
+r = await call('/api/publicar', { method: 'POST', body: state, headers: { 'X-CSRF-Token': csrf } });
+ok(r.status === 200, 'después de actualizar se puede publicar con la misma versión (sin conflicto)');
 
 console.log('Cierre de sesión y revocación');
 const savedJar = { ...jar };

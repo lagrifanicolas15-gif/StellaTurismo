@@ -5,7 +5,7 @@ name: Publicar página
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'build.py', '.github/workflows/pages.yml']
+    paths: ['src/**', 'build.py', '.github/workflows/pages.yml', '.github/actualizar-pagina.txt']  # el último lo toca el botón "Actualizar la página" del panel
   workflow_dispatch:
 
 permissions:

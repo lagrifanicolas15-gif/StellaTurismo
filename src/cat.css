@@ -301,6 +301,8 @@ section[id], .cats-wrap, .cat-stage { scroll-margin-top: 0; }
 .tc-price { padding: .3rem 1rem .3rem 1.15rem; font: 700 1.75rem/1.1 var(--font-display); }
 .tc-pill { padding: .38rem .9rem .38rem .85rem; background: #FFC874; font: 700 .95rem/1.2 var(--font-body); }
 .tc-pill .ico { width: 1.2rem; height: 1.2rem; stroke-width: 2.2; }
+/* Folleto con el nombre ya escrito: la tarjeta lo muestra limpio (sin textos encima). El nombre queda para lectores de pantalla. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .tc-foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .95rem 1.15rem; margin-top: auto; font-weight: 700; color: var(--brand); }
 .tc-foot .ico { flex: none; width: 1.4rem; height: 1.4rem; stroke-width: 2.4; transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
 .tc .badge-date { left: .9rem; bottom: 1rem; max-width: calc(100% - 12rem); }

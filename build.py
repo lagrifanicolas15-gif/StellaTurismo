@@ -129,6 +129,10 @@ def build_dist(pages=False):
             fh.write(doc)
         open(os.path.join(dist, '.nojekyll'), 'w').close()
         print('dist/404.html (GitHub Pages)')
+        # Versión que está publicada: el panel la compara con la de GitHub para avisar si la página quedó atrasada
+        with open(os.path.join(dist, 'version.json'), 'w', encoding='utf-8') as fh:
+            json.dump({'rev': state['rev']}, fh)
+        print('dist/version.json')
 
 
 if __name__ == '__main__':

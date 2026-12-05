@@ -121,6 +121,18 @@ Si al pedir la contraseña tocás **Enter**, te sugiere una fácil de recordar (
 
 Otros comandos: `node usuarios.mjs cambiar-clave`, `node usuarios.mjs borrar` y `node usuarios.mjs lista`. Cambiar la clave o borrar un usuario **cierra al instante** sus sesiones abiertas.
 
+## Cuando hay cambios nuevos en el panel (Worker)
+
+Si se actualizó el código de `worker/`, hay que volver a publicarlo desde tu PC (PowerShell):
+
+```powershell
+git pull
+cd worker
+npx wrangler deploy
+```
+
+**Botón "Actualizar la página":** si GitHub falla al armar la página, el panel avisa y ofrece ese botón. Funciona con el token tal como está. Opcional: si al token le agregás **Repository permissions → Actions: Read and write**, el panel además sabe si GitHub está trabajando o falló (avisa antes) y el botón no deja un archivo extra en el repositorio.
+
 ## Paso 7 — Protecciones extra en Cloudflare (recomendado, gratis)
 
 - **Security → WAF → Rate limiting rules → Create rule:** si *URI Path* es igual a `/api/login`, más de **10 pedidos en 1 minuto** por IP → **Block** por 10 minutos.
