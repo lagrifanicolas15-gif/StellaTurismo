@@ -52,7 +52,8 @@
    "cat": "bus",
    "transport": "",
    "duration": "",
-   "photo": ""
+   "photo": "",
+   "hideInfo": true
   },
   {
    "id": "t6",
@@ -79,7 +80,8 @@
    "cat": "bus",
    "transport": "",
    "duration": "",
-   "photo": ""
+   "photo": "",
+   "hideInfo": true
   },
   {
    "id": "tmx645807",
@@ -106,7 +108,8 @@
    "priceLabel": "Efectivo / Transferencia.",
    "listPrice": "",
    "cuotas": "Hasta 12 cuotas con tarjeta bancaria",
-   "waName": "Mar de Ajo 2027"
+   "waName": "Mar de Ajo 2027",
+   "hideInfo": true
   }
  ],
  "reviews": [
