@@ -29,3 +29,7 @@ Agencia de turismo argentina ("Stella Turismo viaja con vos"). Sitio de una sola
 - `rev` en Pages = sha del blob de git de `src/state.json` (lo calcula build.py); el Worker lo compara para detectar conflictos y no guarda `rev` en el archivo. `.gitattributes` marca el archivo como binario para que no cambie el sha.
 - `worker/src/validar.js` replica `server/seguridad.py`: si cambiás una, cambiá la otra. Lo mismo `worker/src/login.js` con `server/login.html`.
 - Pruebas del Worker: `cd worker && node test/prueba.mjs`.
+- Página atrasada: `build.py --pages` escribe `dist/version.json` (`rev` publicado). El panel lo compara con `GET /api/estado` (sha guardado en GitHub, fecha y última corrida de Actions) y, si GitHub Pages no se actualizó, muestra un aviso con el botón "Actualizar la página" → `POST /api/actualizar` (workflow_dispatch; si el token no tiene permiso de Actions, commitea `.github/actualizar-pagina.txt`, que también dispara el workflow).
+
+## Viajes
+- `hideInfo: true` en un viaje: la tarjeta muestra el folleto limpio (sin nombre, precio ni datos encima; quedan para lectores de pantalla). El detalle del viaje no cambia.

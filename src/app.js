@@ -79,13 +79,14 @@ function pillsHTML(t, cls) {
     (t.duration ? '<span class="' + cls + '">' + svgIco(/d[ií]a completo|nocturn/i.test(t.duration) ? TI.clock : TI.cal) + esc(t.duration) + '</span>' : '');
 }
 function tripHTML(t) {
-  var ph = tripPhoto(t);
-  return '<article class="trip reveal"><a class="tc" href="' + esc(tripHref(t)) + '" data-trip-open="' + esc(t.id) + '">' +
+  var ph = tripPhoto(t), clean = !!t.hideInfo; /* hideInfo: el folleto ya trae el nombre escrito → no se tapa con textos */
+  return '<article class="trip reveal' + (clean ? ' trip-clean' : '') + '"><a class="tc" href="' + esc(tripHref(t)) + '" data-trip-open="' + esc(t.id) + '">' +
     '<span class="tc-media">' + (ph ? '<img class="tc-img" src="' + esc(ph) + '" alt="" width="800" height="600" loading="lazy" decoding="async">' : emptyCover(t)) +
-    '<span class="tc-shade" aria-hidden="true"></span>' +
+    (clean ? '' : '<span class="tc-shade" aria-hidden="true"></span>') +
     '<span class="tc-top">' + (t.status ? '<span class="badge-status' + (t.statusStyle === 'blue' ? ' badge-confirm' : '') + '">' + esc(t.status) + '</span>' : '') +
-    '<span class="tc-title">' + esc(t.title) + '</span></span>' +
-    '<span class="tc-pills">' + (t.price ? '<span class="tc-price">' + esc(t.price) + '</span>' : '') + pillsHTML(t, 'tc-pill') + '</span>' +
+    '<span class="' + (clean ? 'sr-only' : 'tc-title') + '">' + esc(t.title) + '</span></span>' +
+    (clean ? (t.price ? '<span class="sr-only">, ' + esc(t.price) + '</span>' : '') :
+      '<span class="tc-pills">' + (t.price ? '<span class="tc-price">' + esc(t.price) + '</span>' : '') + pillsHTML(t, 'tc-pill') + '</span>') +
     '</span><span class="tc-foot">' + (t.date ? '<span class="tc-date">' + svgIco(TI.cal) + esc(t.date) + '</span>' : '') +
     '<span class="tc-more">Ver detalles' + ARROW + '</span></span></a></article>';
 }
@@ -704,6 +705,7 @@ function tripForm(t, i) {
     '<div class="adm-grid">' + F('Transporte (se ve en la tarjeta)', p + 'transport', { ph: 'Ej: Bus semi cama' }) +
     F('Duración (se ve en la tarjeta)', p + 'duration', { ph: 'Ej: 4 días · 3 noches' }) + '</div>' +
     IMG('Foto de la tarjeta', p + 'photo', { kind: 'photo', removable: true, hint: 'Una foto linda del destino, sin textos. Si no ponés foto se usa el folleto.' }) +
+    F('Ocultar el nombre, el precio y los datos que van encima de la foto', p + 'hideInfo', { type: 'bool', hint: 'Marcalo si el folleto ya trae el nombre del viaje escrito. La tarjeta muestra la imagen limpia, y el precio y los datos se siguen viendo al tocar “Ver detalles”.' }) +
     IMG('Folleto del viaje (opcional)', p + 'img', { flyer: true, removable: true, hint: 'Se ve completo al tocar “Ver folleto completo” en el detalle del viaje.' }) +
     F('Salidas desde', p + 'salidas', { ph: 'Ej: Morón, Liniers, Obelisco' }) +
     F('Qué incluye (una línea por cada ítem)', p + 'incluye', { type: 'lines', rows: 5 }) +
@@ -792,7 +794,8 @@ function paintPanel() {
     '<div class="adm-exit"><button type="button" class="btn btn-ghost" data-act="close">Cerrar</button>' +
     (SRV ? '<button type="button" class="btn btn-ghost" data-act="logout">Salir</button>' : '') + '</div></div>' +
     '<div class="adm-tabs" role="tablist" aria-label="Secciones del panel">' + tabs.map(function (x) { return '<button type="button" role="tab" class="adm-tab" data-act="tab" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
-    '<div class="adm-body">' + (msgState ? '<div class="adm-msg ' + msgState.k + '" role="status">' + esc(msgState.t) + '</div>' : '') + panelBody() +
+    '<div class="adm-body">' + (msgState ? '<div class="adm-msg ' + msgState.k + '" role="status">' + esc(msgState.t) + '</div>' : '') +
+    '<div id="adm-site" role="status">' + siteHTML() + '</div>' + panelBody() +
     '<p class="adm-size">Tamaño de la página: ' + (kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB') + (kb > 12000 ? ' — está llegando al límite, usá imágenes más chicas.' : '') + '</p></div>';
   panel.scrollTop = keep;
   // Pestañas deslizables: mantiene dónde estaban y asegura que la elegida se vea entera
@@ -853,6 +856,8 @@ function wirePanel() {
     else if (a === 'close') { if (dirty && !b.hasAttribute('data-armed')) { b.setAttribute('data-armed', '1'); b.textContent = 'Hay cambios sin publicar: tocá de nuevo para salir'; clearTimeout(armedTimer); armedTimer = setTimeout(function () { b.removeAttribute('data-armed'); b.textContent = 'Cerrar'; }, 5000); } else discard(); }
     else if (a === 'preview') { snap(); render(draft); closePanel(); showBar(); }
     else if (a === 'publish') doPublish();
+    else if (a === 'site-update') siteUpdate();
+    else if (a === 'site-reload') { if (dirty) stashDraft(); dirty = false; location.reload(); }
     else if (a === 'logout') { if (dirty && !b.hasAttribute('data-armed')) { b.setAttribute('data-armed', '1'); b.textContent = 'Hay cambios sin publicar: tocá de nuevo para salir'; return; } srvLogout(); }
     else if (a === 'upload') { pendingUp = { path: b.getAttribute('data-path'), kind: b.getAttribute('data-kind') }; panel.parentNode.querySelector('input[type=file]').click(); }
     else if (a === 'img-clear') { setP(draft, b.getAttribute('data-path'), ''); markDirty(); snap(); paintPanel(); }
@@ -900,10 +905,12 @@ function doPublish() {
     return art.publish(html);
   })).then(function () {
     try { sessionStorage.removeItem('stella-draft'); } catch (e) {}
-    dirty = false; msg(okMsg || '¡Listo! La página se está actualizando con tus cambios.', 'ok'); okMsg = ''; saving = false; if (panel && !panel.hidden) paintPanel();
+    dirty = false; msg(okMsg || '¡Listo! La página se está actualizando con tus cambios.', 'ok'); okMsg = ''; saving = false;
+    if (PAGES) { site = null; clearTimeout(siteT); siteT = setTimeout(checkSite, 20000); }
+    if (panel && !panel.hidden) paintPanel();
   }, function (err) {
     saving = false; var c = err && err.code, t;
-    if (c === 'conflict' && SRV) t = 'No se pudo publicar porque la página cambió mientras editabas (puede que otra persona haya publicado, o que tus últimos cambios todavía se estén terminando de subir). Esperá 2 minutos, recargá la página y volvé a abrir el panel: tus cambios quedaron guardados en este navegador y vas a poder recuperarlos.';
+    if (c === 'conflict' && SRV) { t = 'No se pudo publicar porque la página cambió mientras editabas (puede que otra persona haya publicado, o que la página todavía no muestre los últimos cambios). Tus cambios quedaron guardados en este navegador. Mirá el aviso de abajo; si no aparece ninguno, esperá 2 minutos, recargá la página y volvé a abrir el panel.'; checkSite(); }
     else if (c === 'conflict') t = 'Otra persona publicó cambios mientras editabas, así que la página se va a recargar con la última versión. Tus cambios quedaron guardados como borrador en este navegador: al volver a entrar podés recuperarlos.';
     else if (c === 'not_writer' || c === 'not_granted' || c === 'consent_required' || c === 'capability_disabled' || c === 'not_declared') t = 'Tu cuenta no tiene permiso para publicar cambios. Pedile a quien administra la página que te agregue como editor desde el botón “Compartir”.';
     else if (c === 'too_large') t = 'La página quedó demasiado pesada. Probá con imágenes más chicas o quitá alguna.';
@@ -924,7 +931,9 @@ function enableAdmin() {
   fab.hidden = false;
   var st = null; try { st = JSON.parse(sessionStorage.getItem('stella-draft') || 'null'); } catch (e) {}
   if (st && JSON.stringify(st) !== JSON.stringify(LIVE)) {
-    draft = ensureCats(st); dirty = true; msg('Encontramos cambios sin publicar de tu sesión anterior. Podés seguir editándolos o descartarlos con “Cerrar”.', 'ok');
+    draft = ensureCats(st); dirty = true;
+    if (typeof st.rev === 'string' && typeof LIVE.rev === 'string' && st.rev !== LIVE.rev) msg('Encontramos cambios sin publicar de tu sesión anterior, pero se hicieron sobre una versión vieja de la página y no se pueden publicar (borrarían lo que se publicó después). Fijate qué habías cambiado, tocá “Cerrar” dos veces para descartarlos y volvé a hacerlos.', 'err');
+    else msg('Encontramos cambios sin publicar de tu sesión anterior. Podés seguir editándolos o descartarlos con “Cerrar”.', 'ok');
   } else { try { sessionStorage.removeItem('stella-draft'); } catch (e) {} }
 }
 /* Con servidor propio (server/app.py): la sesión se abre en /admin y acá solo se confirma. */
@@ -937,6 +946,59 @@ function srvPublish() {
       });
     });
 }
+/* ---- ¿La página pública muestra lo último que se guardó? ----
+   Solo con GitHub Pages + Worker (ahí rev es el identificador de git de state.json). Si GitHub falla al armar la página,
+   lo guardado y lo publicado quedan distintos y todo intento de publicar da "conflicto": este aviso lo explica y ofrece arreglarlo. */
+var PAGE_REV = LIVE.rev, PAGES = SRV && typeof PAGE_REV === 'string' && /^[0-9a-f]{40}$/.test(PAGE_REV);
+var site = null, siteT = null, siteAsked = 0, siteBusy = false;
+function siteHTML() {
+  if (!site) return '';
+  var btn = site.btn === 'update' ? '<button type="button" class="btn btn-brand' + (siteBusy ? ' is-loading' : '') + '" data-act="site-update"' + (siteBusy ? ' disabled' : '') + '>' + (siteBusy ? 'Pidiendo…' : 'Actualizar la página') + '</button>'
+    : site.btn === 'reload' ? '<button type="button" class="btn btn-brand" data-act="site-reload">Recargar la página</button>' : '';
+  return '<div class="adm-msg adm-site ' + site.k + '"><p>' + esc(site.t) + '</p>' + btn + '</div>';
+}
+function setSite(v) {
+  site = v; var box = panel && document.getElementById('adm-site');
+  if (box) box.innerHTML = siteHTML();
+}
+function getJSON(u) {
+  return fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+}
+function checkSite() {
+  if (!PAGES) return;
+  clearTimeout(siteT);
+  Promise.all([getJSON('/api/estado'), getJSON('/version.json?t=' + Date.now())]).then(function (r) {
+    var st = r[0], pub = r[1] && r[1].rev;
+    if (!st || !st.rev) { setSite(null); return; } // panel sin actualizar o sin conexión: no se muestra nada
+    var want = st.rev, mine = draft ? draft.rev : PAGE_REV, again = function () { siteT = setTimeout(checkSite, 30000); };
+    if (pub === want || (!pub && PAGE_REV === want)) { // la página pública está al día
+      if (mine !== want && site && site.k.indexOf('wait') >= 0) setSite({ k: 'ok', btn: 'reload', t: '¡Listo! La página ya está al día. Recargala para seguir haciendo cambios sobre la última versión.' });
+      else if (mine !== want) setSite({ k: 'err', btn: 'reload', t: 'Hay una versión más nueva de la página que la que tenés abierta. Recargá la página antes de hacer cambios (si ya habías cambiado algo, vas a tener que volver a hacerlo).' });
+      else if (site && site.k.indexOf('wait') >= 0) setSite({ k: 'ok', t: '¡Listo! La página ya muestra los últimos cambios.' });
+      else setSite(null);
+      return;
+    }
+    var d = st.deploy, now = Date.now();
+    var busy = d && d.estado && d.estado !== 'completed';
+    var failed = d && d.estado === 'completed' && d.resultado && d.resultado !== 'success' && Date.parse(d.fecha) >= Date.parse(st.fecha || 0);
+    var recent = (st.fecha && now - Date.parse(st.fecha) < 4 * 60000) || now - siteAsked < 5 * 60000;
+    if (busy || (recent && !failed)) { setSite({ k: 'ok wait', t: 'La página se está actualizando con los últimos cambios. Puede tardar 1 o 2 minutos; esto se revisa solo.' }); again(); }
+    else setSite({ k: 'err', btn: 'update', t: 'La página que ven tus clientes no está mostrando los últimos cambios guardados (GitHub no terminó de actualizarla). Tocá “Actualizar la página”: en 1 o 2 minutos se pone al día y después vas a poder publicar sin problemas.' });
+  });
+}
+function siteUpdate() {
+  if (siteBusy) return; siteBusy = true; setSite(site);
+  fetch('/api/actualizar', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': CSRF } })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw j; return j; }); })
+    .then(function (j) {
+      siteBusy = false; siteAsked = Date.now();
+      setSite({ k: 'ok wait', t: j.mensaje || 'La página se está actualizando. En 1 o 2 minutos se ven los últimos cambios.' });
+      clearTimeout(siteT); siteT = setTimeout(checkSite, 30000);
+    }, function (j) {
+      siteBusy = false;
+      setSite({ k: 'err', btn: 'update', t: (j && j.code === 'auth') ? 'Tu sesión se cerró. Entrá de nuevo en ' + location.origin + '/admin.' : ((j && j.error) || 'No se pudo pedir la actualización. Probá de nuevo en unos minutos.') });
+    });
+}
 function srvLogout() {
   fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': CSRF } })
     .then(function () { dirty = false; location.replace('/'); }, function () { location.replace('/'); });
@@ -944,7 +1006,7 @@ function srvLogout() {
 if (SRV) {
   if (/(^|;\s*)stella_admin=1/.test(document.cookie)) {
     fetch('/api/me', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (j && j.csrf) { CSRF = j.csrf; enableAdmin(); }
+      if (j && j.csrf) { CSRF = j.csrf; enableAdmin(); checkSite(); }
     }, function () {});
   }
 } else try {

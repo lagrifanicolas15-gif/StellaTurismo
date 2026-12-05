@@ -175,6 +175,86 @@ async function publishToGitHub(env, user, text, baseRev) {
   throw new Error('no se pudo actualizar la rama');
 }
 
+// ---------------------------------------------------------------- estado de la página pública
+// Compara lo guardado en GitHub con lo que muestra GitHub Pages (eso lo hace el panel con /version.json).
+async function siteStatus(env) {
+  const api = gh(env);
+  const branch = env.GITHUB_BRANCH || 'main';
+  const path = env.STATE_PATH || 'src/state.json';
+  const ref = await api('/git/ref/heads/' + branch);
+  if (!ref.ok) throw new Error('ref ' + ref.status);
+  const head = ref.data.object.sha;
+  const [cur, hist, runs] = await Promise.all([
+    api('/contents/' + path + '?ref=' + head, { accept: 'application/vnd.github.object' }),
+    api('/commits?sha=' + head + '&path=' + encodeURIComponent(path) + '&per_page=1'),
+    api('/actions/workflows/' + (env.WORKFLOW || 'pages.yml') + '/runs?branch=' + branch + '&per_page=1'),
+  ]);
+  if (!cur.ok) throw new Error('contents ' + cur.status);
+  const c = hist.ok && Array.isArray(hist.data) && hist.data[0];
+  const run = runs.ok && runs.data && Array.isArray(runs.data.workflow_runs) && runs.data.workflow_runs[0];
+  return {
+    rev: cur.data.sha,
+    fecha: c ? c.commit.committer.date : null,
+    // Sin permiso de "Actions" en el token esto queda en null y el panel se guía por la fecha
+    deploy: run ? { estado: run.status, resultado: run.conclusion, fecha: run.updated_at || run.created_at } : null,
+  };
+}
+
+// Vuelve a armar la página pública. Primero pide a GitHub Actions que corra (token con permiso "Actions: Read and write");
+// si el token no tiene ese permiso, guarda un archivo chico que también dispara la publicación (alcanza con "Contents").
+async function redeploy(env, user) {
+  const api = gh(env);
+  const branch = env.GITHUB_BRANCH || 'main';
+  const d = await api('/actions/workflows/' + (env.WORKFLOW || 'pages.yml') + '/dispatches', { method: 'POST', body: { ref: branch } });
+  if (d.ok) return 'dispatch';
+  const path = '.github/actualizar-pagina.txt';
+  const text = 'Pedido de actualizar la página desde el panel.\nÚltimo pedido: ' + new Date().toISOString() + ' por ' + user + '\n';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ref = await api('/git/ref/heads/' + branch);
+    if (!ref.ok) throw new Error('ref ' + ref.status);
+    const head = ref.data.object.sha;
+    const commit = await api('/git/commits/' + head);
+    if (!commit.ok) throw new Error('commit ' + commit.status);
+    const tree = await api('/git/trees', { method: 'POST', body: { base_tree: commit.data.tree.sha, tree: [{ path, mode: '100644', type: 'blob', content: text }] } });
+    if (!tree.ok) throw new Error('tree ' + tree.status);
+    const nc = await api('/git/commits', { method: 'POST', body: {
+      message: 'Actualizar la página (pedido desde el panel por ' + user + ')',
+      tree: tree.data.sha, parents: [head],
+      author: { name: user + ' (panel Stella)', email: 'panel@stellaturismo.invalid', date: new Date().toISOString() },
+    } });
+    if (!nc.ok) throw new Error('new commit ' + nc.status);
+    const upd = await api('/git/refs/heads/' + branch, { method: 'PATCH', body: { sha: nc.data.sha, force: false } });
+    if (upd.ok) return 'commit';
+    if (upd.status !== 422) throw new Error('update ref ' + upd.status);
+  }
+  throw new Error('no se pudo actualizar la rama');
+}
+
+async function status(env, req) {
+  const s = await readSession(env, req);
+  if (!s) return json({ error: 'auth', code: 'auth' }, 401);
+  try {
+    return json(await siteStatus(env));
+  } catch (e) {
+    console.log('Error al consultar GitHub:', e.message);
+    return json({ error: 'No se pudo consultar el estado de la página.', code: 'upstream' }, 502);
+  }
+}
+
+async function update(env, req) {
+  const [s, err] = await guard(env, req);
+  if (err) return err;
+  if (await env.STELLA.get('redeploy')) return json({ ok: true, mensaje: 'La página ya se está actualizando. Esperá 1 o 2 minutos.' });
+  try {
+    await redeploy(env, s.user);
+  } catch (e) {
+    console.log('Error al actualizar la página:', e.message);
+    return json({ error: 'No se pudo pedir la actualización. Probá de nuevo en unos minutos.', code: 'upstream' }, 502);
+  }
+  await env.STELLA.put('redeploy', '1', { expirationTtl: 60 }); // evita pedidos repetidos seguidos
+  return json({ ok: true, mensaje: 'Listo: la página se está actualizando. En 1 o 2 minutos se ven los últimos cambios.' });
+}
+
 // ---------------------------------------------------------------- rutas
 let loginCsp = null;
 async function loginPage() {
@@ -255,6 +335,8 @@ export default {
       }
       if (p === '/api/logout' && req.method === 'POST') return secure(clearCookies(json({ ok: true })));
       if (p === '/api/publicar' && req.method === 'POST') return secure(await publish(env, req));
+      if (p === '/api/estado' && req.method === 'GET') return secure(await status(env, req));
+      if (p === '/api/actualizar' && req.method === 'POST') return secure(await update(env, req));
       return secure(new Response('No encontrado', { status: 404 }));
     } catch (e) {
       console.log('Error:', e && e.stack);

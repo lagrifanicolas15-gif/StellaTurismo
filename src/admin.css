@@ -45,6 +45,10 @@
 .adm-msg { padding: .8rem 1rem; border-radius: .8rem; border: 2px solid var(--brand); background: var(--soft); font-weight: 700; }
 .adm-msg.err { border-color: #B3261E; background: #FCEBEA; color: #5A0F0B; }
 .adm-msg.ok { border-color: var(--leaf); background: #EAF6DD; color: #17330A; }
+/* Aviso de si la página pública está al día (con botón para actualizarla o recargar) */
+.adm-site { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; margin-top: .8rem; }
+.adm-site p { margin: 0; }
+.adm-site.wait { border-style: dashed; }
 .adm-intro { color: var(--muted); max-width: 52rem; }
 .adm-card { background: var(--surface); border: 2px solid var(--line); border-radius: 1rem; padding: 0; overflow: hidden; }
 .adm-card > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; flex-wrap: wrap; }
